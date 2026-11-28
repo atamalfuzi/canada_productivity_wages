@@ -196,26 +196,24 @@ def code(label):
     return found.group(1) if found else None
 
 
+def measures_table(number, columns, keep):
+    d = table(number, columns)
+    d = d[d.measure.isin(keep)]
+    return d.assign(measure=d.measure.map(keep), code=d.industry.map({i: code(i) for i in d.industry.unique()}))
+
+
 def productivity_table():
     """Hours, compensation and value added for each productivity table code."""
-    d = table(PRODUCTIVITY, {"Labour productivity and related measures": "measure", "Industry": "industry"})
     keep = {"Hours worked for all jobs": "hours", "Total compensation for all jobs": "comp",
             "Nominal value added": "nominal", "Real value added": "real"}
-    d = d[d.measure.isin(keep)]
-    d["measure"] = d.measure.map(keep)
-    d["code"] = d.industry.map({i: code(i) for i in d.industry.unique()})
-    return d
+    return measures_table(PRODUCTIVITY, {"Labour productivity and related measures": "measure", "Industry": "industry"}, keep)
 
 
 def labour_table():
     """Paid-worker hours, wages and compensation for each labour table code."""
-    d = table(LABOUR, {"Labour statistics": "measure", "North American Industry Classification System (NAICS)": "industry"})
     keep = {"Hours worked for paid workers jobs": "paid_hours", "Compensation of paid workers": "paid_comp",
             "Wages and Salaries": "wage_bill"}
-    d = d[d.measure.isin(keep)]
-    d["measure"] = d.measure.map(keep)
-    d["code"] = d.industry.map({i: code(i) for i in d.industry.unique()})
-    return d
+    return measures_table(LABOUR, {"Labour statistics": "measure", "North American Industry Classification System (NAICS)": "industry"}, keep)
 
 
 def wage_table():

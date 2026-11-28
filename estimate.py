@@ -299,8 +299,8 @@ def normal_equations():
     return out
 
 
-def solve(ne, columns):
-    return np.linalg.solve(ne["xx"][np.ix_(columns, columns)], ne["xy"][columns])
+def solve(ne, columns, rhs=None):
+    return np.linalg.solve(ne["xx"][np.ix_(columns, columns)], (ne["xy"] if rhs is None else rhs)[columns])
 
 
 def spec_columns(names, groups):
@@ -324,7 +324,7 @@ def worker_regressions():
                 continue
             others = cols[cols != where]
             jobs.append(dict(spec=spec, focus=focus, where=where, others=others, beta=beta[list(cols).index(where)],
-                             gx=solve_rhs(ne, others, where), gy=solve(ne, others)))
+                             gx=solve(ne, others, ne["xx"][:, where]), gy=solve(ne, others)))
     main = spec_columns(names, SPECS[MAIN_SPEC])
     beta_main = pd.Series(solve(ne, main), index=names.name.iloc[main])
     person = names.index[names.group.isin(PERSON)]
@@ -364,10 +364,6 @@ def worker_regressions():
     out = dict(table=pd.DataFrame(table), cells=cell, beta=beta_main)
     pd.to_pickle(out, path)
     return out
-
-
-def solve_rhs(ne, columns, target):
-    return np.linalg.solve(ne["xx"][np.ix_(columns, columns)], ne["xx"][columns, target])
 
 
 def wage_change(start, end):
